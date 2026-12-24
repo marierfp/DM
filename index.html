@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#3b4cca"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="gluco-192.png"><link rel="apple-touch-icon" href="gluco-192.png">
+<title>Diabetes algorithm</title>
+<meta name="description" content="Diabetes algorithm app: diagnosis calculator, type 2 treatment pathway (ADA 2027), targets, annual care. Compared with the Philippine CPG.">
+<style>
+:root{--bg:#fbfcfe;--card:#fff;--ink:#27384a;--mut:#6f7f90;--line:#e6ecf3;--accent:#5b8fd1;--green:#3f8f6c;--red:#c9595d;--pink:#fdf0f0;--amb:#fff8e1;--chip:#eef4fb;--head:#e9f1fb}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+header{position:sticky;top:0;z-index:5;background:var(--head);border-bottom:1px solid var(--line);padding:calc(8px + env(safe-area-inset-top)) 12px 10px}
+.row{display:flex;gap:8px;align-items:center}
+h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+.back{background:none;border:0;color:var(--accent);font-size:26px;line-height:1;padding:4px 10px 4px 0;min-height:44px;display:none}
+main{max-width:640px;margin:0 auto;padding:12px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat,.item{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:52px;color:var(--ink);text-decoration:none;font:inherit;width:100%;text-align:left;box-shadow:0 1px 3px rgba(60,90,130,.06)}
+.cat{border-left:6px solid var(--c);font-weight:700}
+.item{margin-bottom:8px}.item small{color:var(--mut);display:block;font-weight:400;font-size:13px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:18px 2px 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 3px rgba(60,90,130,.06)}
+.card h3{margin:0 0 6px;font-size:15px;color:var(--accent)}
+.card p{margin:4px 0}.card ul{margin:4px 0;padding-left:20px}.card li{margin:3px 0}
+.warn{background:var(--pink);border-color:#efc2c3}.warn h3{color:var(--red)}
+.ok{background:#eef8f3;border-color:#bfe3d1}.ok h3{color:var(--green)}
+.amb{background:var(--amb);border-color:#f0dfa3}
+.note{font-size:13px;color:var(--mut)}
+.sw{display:flex;gap:12px;align-items:flex-start;padding:11px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:8px;cursor:pointer}
+.sw input{width:24px;height:24px;flex:none;margin-top:1px}.sw.on{background:#eef6ff;border-color:#bcd4f2}.sw small{display:block;color:var(--mut)}
+input.f{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px;font:inherit;background:#fff;color:var(--ink);min-height:46px}
+label.l{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+table{width:100%;border-collapse:collapse;font-size:14.5px}th,td{border-bottom:1px solid var(--line);padding:7px 6px;text-align:left;vertical-align:top}th{color:var(--mut);font-size:13px}
+.big{font-size:20px;font-weight:700}
+.pri{background:#6a9fdc;color:#fff;border:0;border-radius:10px;padding:12px;font:inherit;font-weight:700;min-height:48px;width:100%}
+.sec{background:var(--chip);color:var(--ink);border:0;border-radius:10px;padding:12px;font:inherit;min-height:48px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav a{flex:1;text-align:center;padding:10px 0;color:var(--mut);text-decoration:none;font-size:13px;min-height:56px}nav a b{display:block;font-size:19px;line-height:1.25}nav a.on{color:var(--accent);font-weight:700}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#27384a;color:#fff;padding:10px 16px;border-radius:20px;z-index:30;display:none}
+.tag{display:inline-block;font-size:12px;border-radius:10px;padding:1px 8px;background:var(--chip);color:var(--mut);margin-left:4px}
+.tag.new{background:#e6f4ec;color:var(--green)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+:root{--bg:#f4f6ff;--ink:#1c2540;--mut:#5a6683;--line:#dfe4f5;--accent:#3b4cca;--head:#3b4cca;--chip:#e8ecff;--green:#0b8a6a;--red:#d6336c;--pink:#fff0f5;--amb:#fff6e0}
+body{background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#3b4cca 0%,#6741d9 55%,#0c9ab0 100%);border:0;box-shadow:0 4px 14px rgba(59,76,202,.25)}
+h1{color:#fff;font-size:19px;letter-spacing:.2px}
+.back{color:#fff}.logo{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.25))}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:14px;border-radius:18px;color:#fff;text-decoration:none;background:linear-gradient(135deg,var(--a),var(--b));min-height:104px;box-shadow:0 6px 14px rgba(40,50,120,.18);transition:transform .12s,box-shadow .12s;position:relative;overflow:hidden}
+.tile i{font-style:normal;font-size:30px;line-height:1.1}.tile b{font-size:16px;margin-top:6px}.tile small{font-size:12.5px;opacity:.92}
+.tile:after{content:"›";position:absolute;right:12px;top:10px;font-size:24px;opacity:.8}
+.tile:hover{transform:translateY(-2px);box-shadow:0 10px 20px rgba(40,50,120,.25)}.tile:active,.item:active,.pri:active,.sec:active{transform:scale(.97)}
+.hero{display:flex;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:14px;box-shadow:0 4px 12px rgba(59,76,202,.1)}
+.hero svg{width:62px;height:62px;flex:none}.hero b{font-size:19px;display:block}.hero span{color:var(--mut);font-size:13.5px}
+h2{color:var(--accent);font-weight:800}
+.item{border:1px solid var(--line);border-left:6px solid var(--accent);font-weight:600;transition:transform .12s,box-shadow .12s}
+.item:hover{box-shadow:0 6px 14px rgba(59,76,202,.18);transform:translateY(-1px)}.item>span:last-child{color:var(--accent);font-size:22px}
+.card{border-top:4px solid var(--accent);border-radius:14px;box-shadow:0 3px 10px rgba(59,76,202,.08)}
+.card h3{color:var(--accent);font-size:16px}
+.warn{border-top-color:var(--red);background:#fff0f5;border-color:#f6c4d6}.warn h3{color:var(--red)}
+.ok{border-top-color:#12b886;background:#e9fbf4;border-color:#b5ecd9}.ok h3{color:var(--green)}
+.amb{border-top-color:#f59f00;background:#fff6e0;border-color:#f6dc95}.amb h3{color:#b36b00}
+.sw{border:2px solid var(--line);border-radius:14px;font-weight:600;transition:all .12s}.sw:hover{border-color:#9aa8f0}
+.sw.on{background:linear-gradient(135deg,#e5e9ff,#e6f8fb);border-color:var(--accent)}.sw input{accent-color:var(--accent)}
+input.f{border:2px solid var(--line);border-radius:12px}input.f:focus{border-color:var(--accent);outline:0;box-shadow:0 0 0 4px rgba(59,76,202,.15)}
+.pri{background:linear-gradient(135deg,#3b4cca,#6741d9);box-shadow:0 4px 10px rgba(59,76,202,.3)}
+.sec{background:#e8ecff;color:#2b3aa8;font-weight:700;border:1px solid #cfd6ff;transition:transform .12s}.sec:hover{background:#dbe1ff}
+nav{background:#fff;border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(59,76,202,.1)}
+nav a{color:#7b86a6;font-weight:600;border-top:3px solid transparent}nav a.on{color:var(--accent);border-top-color:var(--accent);background:#f0f2ff}
+th{color:var(--accent)}a{color:#3b4cca;font-weight:600}.big{color:var(--accent)}
+.toast{background:#1c2540}
+</style></head><body>
+<header><div class="row"><button class="back" id="back" aria-label="Back">‹</button><svg class="logo" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff8fb1"/><stop offset="1" stop-color="#ff5d8f"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="#fff"/><path d="M32 8C24 20 15 28 15 38a17 17 0 0034 0C49 28 40 20 32 8z" fill="url(#lg)"/><path d="M19 38h9l3-7 5 13 3-6h7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><h1 id="ttl">Diabetes algorithm</h1></div></header>
+<main id="v"></main>
+<nav><a href="#home" data-n="home"><b>🏠</b>Home</a><a href="#dx" data-n="dx"><b>🩸</b>Diagnose</a><a href="#tx" data-n="tx"><b>💊</b>Treat</a><a href="#goals" data-n="goals"><b>🎯</b>Goals</a><a href="#src" data-n="src"><b>📚</b>Sources</a></nav>
+<div class="toast" id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s),V=$('#v');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const escA=s=>esc(s).replace(/"/g,'&quot;');
+const S={rf:new Set(),sym:false,fpg:'',ogtt:'',rpg:'',a1c:'',ket:false,crisis:false,sev:false,ascvd:false,hf:false,ckd:false,egfr:'',obes:false,masld:false,cost:false,pregn:false,old:false,wt:'',bas:'',fbg:'',tdd:'',carb:'',bg:'',tgt:''};
+const n=x=>{const v=parseFloat(String(x).replace(',','.'));return isFinite(v)?v:null};
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',1800)}
+function copy(t){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied'),()=>{const a=document.createElement('textarea');a.value=t;document.body.appendChild(a);a.select();try{document.execCommand('copy');toast('Copied')}catch(e){toast('Copy manually')}a.remove()})}
+const sw=(k,t,s)=>`<label class="sw ${S[k]?'on':''}"><input type="checkbox" data-k="${k}" ${S[k]?'checked':''}><span>${t}${s?`<small>${s}</small>`:''}</span></label>`;
+const card=(h,b,c='')=>`<div class="card ${c}"><h3>${h}</h3>${b}</div>`;
+const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const link=(k,t,s)=>`<a class="item" href="#${k}"><span>${t}${s?`<small>${s}</small>`:''}</span><span>›</span></a>`;
+
+const LOGO=document.querySelector('.logo').outerHTML.replace('class="logo"','').replace('id="lg"','id="lg2"').replace('url(#lg)','url(#lg2)');
+const P={
+home(){const T=(h,a,b,i,t,d)=>`<a class="tile" style="--a:${a};--b:${b}" href="#${h}"><i>${i}</i><b>${t}</b><small>${d}</small></a>`;
+return `<div class="hero">${LOGO}<div><b>Diabetes algorithm</b><span>Adult type 2 diabetes. Checked 24 December 2026. For licensed clinicians.</span></div></div>
+<div class="tiles">`+T('dx','#e8590c','#ff8787','🩸','Diagnose','Enter glucose, get the category')+T('tx','#0b8a6a','#38d9a9','💊','Treat type 2','Pick drugs by patient')+T('rx','#3b4cca','#748ffc','📝','Prescription guide','Sigs for every class')+T('insulin','#0c8599','#3bc9db','💉','Insulin calculator','Dose, titration, ratios')+T('goals','#7048e8','#b197fc','🎯','Targets','HbA1c, CGM, BP')+T('care','#e67700','#fcc419','🩺','Annual care','Screening and follow-up')+T('hypo','#c2255c','#f783ac','⚠️','Hypoglycemia','Levels and treatment')+T('screen','#1971c2','#74c0fc','🔍','Who to screen','Risk factors, tests')+`</div>
+<h2>Read first</h2>${link('diff','What is new in 2027','Metformin moved to third-line. Philippine CPG vs ADA')}${link('src','Sources and limits','Your file is the 2011 CPG, screening and diagnosis only')}
+<p class="note">Not for type 1, children, pregnancy or inpatients.</p>`},
+screen(){const R=['Age 35 or older (2025 PH CPG); 2011 CPG: age over 40','Overweight BMI over 23 or obese over 25 (Asia-Pacific); waist over 90 cm (men) or 80 cm (women)','First-degree relative with type 2 diabetes','History of IFG or IGT, gestational diabetes, baby 8 lb or more','PCOS; acanthosis nigricans','Hypertension (BP over 140/90); vascular disease (stroke, PAD, CAD)','HDL under 35 or triglycerides over 250 mg/dL','Sedentary lifestyle; schizophrenia'];
+ return card('Everyone seen by a clinician',ul(['Ask about risk factors at least yearly. No universal lab screening.','Lab test for anyone with a risk factor, and for adults 35 and over (2025). Repeat yearly if negative (2011 CPG).','Test in a health setting, not at community fairs.']))+card('Risk factors',ul(R))+card('Which test?',ul(['<b>Fasting plasma glucose</b> is preferred over HbA1c (2025 PH CPG).','<b>75 g OGTT first</b> if past IFG (100–125), known CVD or high CV risk, or metabolic syndrome (2011 CPG). Also after gestational diabetes or PCOS (2025).','HbA1c not advised in anemias or HIV. In the Philippines many assays are not standardized (2011 CPG).']))+card('Children',ul(['Start at age 10 or puberty if overweight (BMI over 85th percentile) or obese plus any 2: family history, insulin-resistance signs, maternal diabetes or GDM (2011 CPG).','No screening for type 1.']))+card('Pregnancy',ul(['Screen all pregnant women for GDM; assess risk at the first prenatal visit (2011 CPG). Treatment: refer.']))},
+dx(){const f=n(S.fpg),o=n(S.ogtt),r=n(S.rpg),a=n(S.a1c);
+ const dm=[],pre=[];
+ if(f!==null){f>=126?dm.push('Fasting glucose '+f+' (126 or more)'):f>=100?pre.push('Fasting glucose '+f+' (impaired, 100–125)'):0}
+ if(o!==null){o>=200?dm.push('2-hour OGTT '+o+' (200 or more)'):o>=140?pre.push('2-hour OGTT '+o+' (impaired tolerance, 140–199)'):0}
+ if(r!==null&&S.sym&&r>=200)dm.push('Random glucose '+r+' with classic symptoms');
+ if(r!==null&&!S.sym&&r>=200)dm.push('Random glucose '+r+' without symptoms (not diagnostic by itself; repeat with fasting or OGTT)');
+ if(a!==null){a>=6.5?dm.push('HbA1c '+a+'% (6.5 or more; ADA)'):a>=5.7?pre.push('HbA1c '+a+'% (5.7–6.4; ADA)'):0}
+ const any=[f,o,r,a].some(x=>x!==null);
+ let res='';
+ if(!any)res=card('Enter results','<p class="note">Glucose in mg/dL, HbA1c in %.</p>');
+ else if(dm.length){const only=dm.length===1&&dm[0].startsWith('HbA1c');
+  res=card('Meets a diabetes criterion',ul(dm)+(S.sym?'<p><b>Symptomatic:</b> one abnormal result is enough.</p>':'<p><b>No symptoms:</b> repeat to confirm. The 2011 CPG says within 2 weeks, with any of fasting glucose, OGTT or random glucose.</p>')+(only?'<p><b>HbA1c alone:</b> the PH CPG does not accept it for diagnosis. Confirm with fasting glucose or OGTT.</p>':'')+'<p><a href="#tx">Go to treatment</a></p>','warn');}
+ else if(pre.length)res=card('Prediabetes range',ul(pre)+'<p>Lifestyle program. Consider metformin if high risk (BMI 35 or more, age under 60, past GDM) †. Test again yearly.</p>','amb');
+ else res=card('Normal range','<p>Repeat testing yearly if risk factors persist (2011 CPG).</p>','ok');
+ return `<div class="card"><label class="l" for="fpg">Fasting plasma glucose, mg/dL (8–14 h fast)</label><input class="f" id="fpg" inputmode="decimal" value="${esc(S.fpg)}">
+ <label class="l" for="ogtt">2-hour glucose in 75 g OGTT, mg/dL</label><input class="f" id="ogtt" inputmode="decimal" value="${esc(S.ogtt)}">
+ <label class="l" for="rpg">Random glucose, mg/dL</label><input class="f" id="rpg" inputmode="decimal" value="${esc(S.rpg)}">
+ <label class="l" for="a1c">HbA1c, % (optional)</label><input class="f" id="a1c" inputmode="decimal" value="${esc(S.a1c)}"></div>`+sw('sym','Classic symptoms or crisis','Polyuria, polydipsia, polyphagia, weight loss, hyperglycemic crisis')+res+card('Type 1 clues',ul(['Acute onset, weight loss, ketosis, thin, other autoimmune disease; C-peptide low, antibodies positive (often unavailable locally).','Suspected type 1 or ketosis: insulin and refer.']),'')+`<p class="note">Cut-offs: 2011 PH CPG (fasting 126, OGTT 200, random 200 with symptoms; IFG 100–125; IGT 140–199). HbA1c cut-offs from ADA. Tests only; do not label a diagnosis from one value without the repeat rule.</p>`},
+tx(){
+ const e=n(S.egfr);const rec=[],why=[],cau=[];let urgent='';
+ if(S.ket||S.crisis){urgent=card('Treat urgently','<p>Ketosis, ketoacidosis or hyperglycemic crisis: this is an emergency. Insulin, fluids, hospital care. Suspect type 1 or other types. This app does not cover inpatient care.</p>','warn')}
+ const ins=S.sev;
+ if(ins)rec.push('<b>Insulin</b> to start (basal, with or without prandial). Continue other glucose-lowering drugs unless unsuitable.'),why.push('Symptoms, HbA1c over 10% or glucose 300 or more: consider insulin whatever the prior therapy (ADA 9.20).'),why.push('Insulin may be temporary. Add a GLP-1 RA or dual GIP/GLP-1 RA when you can (better control, weight, less hypoglycemia; ADA 9.22).');
+ if(S.ascvd)rec.push('<b>GLP-1 RA</b> and/or <b>SGLT2 inhibitor</b> with proven cardiovascular benefit'),why.push('Established or high-risk ASCVD: include a drug with proven CV benefit, regardless of HbA1c (ADA 9.7).');
+ if(S.hf)rec.push('<b>SGLT2 inhibitor</b> (HFrEF or HFpEF)'),why.push('Heart failure: SGLT2i regardless of HbA1c (ADA 9.8). With obesity and symptomatic HFpEF: add tirzepatide (dual GIP/GLP-1 RA) or a GLP-1 RA with proven benefit (ADA 9.9).');
+ if(S.ckd){const lowE=e!==null&&e<30;rec.push(lowE?'<b>GLP-1 RA</b> preferred (eGFR under 30); SGLT2i still for kidney protection where tolerated †':'<b>SGLT2 inhibitor</b> or a <b>GLP-1 RA</b> with proven kidney benefit'),why.push('CKD (eGFR 20–60 and/or albuminuria): SGLT2i or GLP-1 RA (ADA 9.10). SGLT2 glucose lowering is weaker below eGFR 45. eGFR under 30: prefer a GLP-1 RA; dialysis patients can start or continue GLP-1-based therapy (ADA 9.11).'),why.push('Also: ACE inhibitor or ARB for albuminuria or hypertension †; finerenone in selected type 2 CKD †.');}
+ if(S.obes)rec.push('<b>GLP-1 RA or tirzepatide</b> for weight and glucose'),why.push('Obesity: GLP-1-based therapy is now the preferred weight-loss drug class (ADA 2027). First goal: lose 5–7% of body weight. Consider from BMI 27–30 (ADA 2027, per secondary sources). Supplements are not recommended for weight loss.');
+ if(S.masld)rec.push('<b>GLP-1 RA</b> or dual agonist; pioglitazone is an option'),why.push('MASLD/MASH: GLP-1 RA preferred (ADA 9.12–9.13). Resmetirom for MASH with significant fibrosis (ADA 2027, specialist).');
+ if(S.cost&&!rec.length)rec.push('Lower-cost options: <b>metformin</b>, <b>sulfonylurea</b>, <b>pioglitazone</b>, <b>human insulin</b>'),why.push('Cost barrier: consider lower-cost drugs, and weigh hypoglycemia, weight gain, CV and kidney risk (ADA 9.30).');
+ if(S.cost&&rec.length)why.push('Cost barrier: if the preferred drugs cannot be had, lower-cost options are metformin, sulfonylurea, pioglitazone and human insulin (ADA 9.30). Metformin plus statin and ACE inhibitor/ARB where indicated †.');
+ if(!rec.length&&!ins)rec.push('<b>SGLT2 inhibitor</b> and/or <b>GLP-1 RA</b>-based therapy first; <b>metformin</b> generally third-line'),why.push('No other considerations: SGLT2i and GLP-1 RA-based therapies should be considered first because of demonstrated benefit; metformin is generally third-line but may be used earlier if they are not tolerated, contraindicated or unsuitable (ADA 2027 §9, as reported in secondary sources).'),why.push('Combination early can reach goals sooner (ADA 9.6).');
+ else if(!ins)why.push('Metformin can be added to the above to reach the glycemic goal (ADA 2027).');
+ if(S.pregn)cau.push('Pregnancy or planning: stop SGLT2i and GLP-1 RA/tirzepatide; use insulin; refer †.');
+ if(S.old)cau.push('Older or frail: relax the HbA1c goal; avoid hypoglycemia; deintensify sulfonylurea or insulin first.');
+ cau.push('Metformin: do not start if eGFR under 45; stop if under 30. B12 check long-term †.','SGLT2i: genital infection, volume depletion; hold when ill or fasting (euglycemic ketoacidosis) †.','GLP-1 RA/tirzepatide: nausea, slow gastric emptying; not with a personal or family history of medullary thyroid cancer or MEN2 †; pancreatitis history †.','Do not combine a DPP-4 inhibitor with a GLP-1-based drug (ADA 9.18).','Sulfonylurea or insulin: hypoglycemia. Reassess them whenever a new drug is added (ADA 9.17).');
+ const sum=`Type 2 diabetes plan\n`+rec.map(r=>'• '+r.replace(/<[^>]+>/g,'')).join('\n');
+ return urgent+`<h2>Tick what applies</h2>`+sw('sev','Symptoms, HbA1c over 10%, or glucose 300 or more')+sw('ket','Ketosis, vomiting or hyperglycemic crisis')+sw('ascvd','ASCVD or high CV risk','Past MI, stroke, PAD, or several risk factors')+sw('hf','Heart failure')+sw('ckd','CKD','eGFR 20–60 and/or albuminuria')+(S.ckd?`<div class="card"><label class="l" for="egfr">eGFR</label><input class="f" id="egfr" inputmode="decimal" value="${esc(S.egfr)}"></div>`:'')+sw('obes','Obesity or overweight')+sw('masld','Fatty liver (MASLD/MASH)')+sw('cost','Cost or access barrier')+sw('pregn','Pregnant or planning')+sw('old','Older or frail')
+ +`<h2>Suggested</h2>`+card('Start with',ul(rec),'ok')+card('Why',ul(why))+card('Cautions',ul(cau),'amb')+`<div class="card"><h3>Every patient</h3>${ul(['Lifestyle and diabetes education, nutrition, activity. Weight goal 5–7% if overweight.','Review the plan every 3–6 months; do not delay change (ADA 9.14–9.15).','Statin and BP control as in annual care.'])}</div><button class="pri" data-copy="1">Copy summary</button><p class="note" style="margin-top:10px">Doses are not listed: follow product labels. Local availability and price not checked †.</p><span id="sumtxt" hidden>${esc(sum)}</span>`},
+insulin(){
+ const w=n(S.wt),b=n(S.bas),f=n(S.fbg),g=n(S.bg),tg=n(S.tgt)||120,c=n(S.carb);
+ let t=n(S.tdd),tsrc='entered';if(t===null&&w!==null){t=0.5*w;tsrc='0.5 units/kg × '+w+' kg'}
+ const R=x=>Math.round(x),F=x=>(Math.round(x*10)/10);
+ const inp=`<div class="card"><h3>Inputs</h3><p class="note" style="margin-top:0">Fill only what you need. Units in kg, mg/dL, grams.</p>
+ <label class="l" for="wt">Weight, kg</label><input class="f" id="wt" inputmode="decimal" value="${esc(S.wt)}">
+ <label class="l" for="bas">Current basal dose, units/day</label><input class="f" id="bas" inputmode="decimal" value="${esc(S.bas)}">
+ <label class="l" for="fbg">Fasting glucose, mg/dL (average of last 3 days)</label><input class="f" id="fbg" inputmode="decimal" value="${esc(S.fbg)}">
+ <label class="l" for="tdd">Total daily insulin dose, units (blank = 0.5 units/kg)</label><input class="f" id="tdd" inputmode="decimal" value="${esc(S.tdd)}">
+ <label class="l" for="carb">Carbohydrate in the meal, g</label><input class="f" id="carb" inputmode="decimal" value="${esc(S.carb)}">
+ <label class="l" for="bg">Glucose before the meal, mg/dL</label><input class="f" id="bg" inputmode="decimal" value="${esc(S.bg)}">
+ <label class="l" for="tgt">Target glucose, mg/dL (blank = 120)</label><input class="f" id="tgt" inputmode="decimal" value="${esc(S.tgt)}"></div>`;
+ let out='';
+ // 1 basal start
+ if(w!==null){const lo=R(.1*w),hi=R(.2*w);out+=card('1. Start basal insulin',`<p><b>10 units</b> once daily, or <b>0.1–0.2 units/kg</b> = <span class="big">${lo}–${hi} units</span> once daily †.</p><p class="note">Use the low end if older, frail, kidney disease or at risk of hypoglycemia; the high end if HbA1c is very high †. Then titrate (card 2).</p><button class="sec" data-ct="${escA('Insulin glargine U100 (or NPH): inject '+Math.max(lo,10>hi?lo:10)+' units subcutaneously once daily at bedtime, same time each day. Titrate per prescriber.')}">Copy sig (10 units)</button>`,'ok')}
+ else out+=card('1. Start basal insulin','<p><b>10 units</b> once daily, or <b>0.1–0.2 units/kg</b> †. Enter weight for the exact range.</p>','ok');
+ // 2 titrate
+ if(b!==null&&f!==null){let a,tx;
+  if(f<70){a=`Reduce by 10–20%: <b>${R(b*.8)}–${R(b*.9)} units</b>`;tx='reduce'}
+  else if(f<80){a=`Reduce by about 2 units: <b>${R(b-2)} units</b>`}
+  else if(f<=130){a=`At goal. <b>Keep ${R(b)} units.</b>`}
+  else if(f<=180){a=`Increase by 2 units: <b>${R(b+2)} units</b>. Recheck in 3 days.`}
+  else{a=`Increase by 4 units (or 10–15%): <b>${R(b+4)}–${R(b*1.15)} units</b>. Recheck in 3 days.`}
+  out+=card('2. Titrate basal',`<p>Fasting ${f}, on ${b} units:</p><p>${a} †</p>`+ul(['Fasting goal 80–130 mg/dL (ADA) with no glucose under 70.','Any glucose under 70 in the last week: reduce 10–20% whatever the fasting value †.','Check fasting glucose daily; change every 3 days †.'])+(w!==null&&b/w>=.5?`<p><b>Basal is ${F(b/w)} units/kg.</b> At 0.5 units/kg or more, suspect overbasalization (big gap between bedtime and morning glucose, hypoglycemia, high variability). Add a GLP-1 RA or prandial insulin instead of raising basal †.</p>`:''),'')}
+ else out+=card('2. Titrate basal','<p class="note">Enter current basal dose and fasting glucose.</p>');
+ // 3 prandial start
+ if(b!==null){const p=Math.max(1,R(b*.1));out+=card('3. Add prandial insulin',`<p>Start <b>4 units</b> or <b>10% of basal = ${p} units</b> before the largest meal (ADA).</p>`+ul(['Add more meal doses one at a time as needed.','Increase 1–2 units or 10–15% every 3 days to a 2-hour post-meal or next-meal glucose goal †.','Reduce basal and prandial dose 10–20% for any glucose under 70 †.']),'')}
+ // 4 TDD / basal bolus
+ if(t!==null){const bas=t/2,meal=t/6,icr=500/t,isf=1800/t,isfR=1500/t;
+  out+=card('4. Full basal-bolus plan',`<p>Total daily dose ${F(t)} units (${tsrc}) †.</p><table><tr><th>Part</th><th>Units</th></tr><tr><td>Basal (50%)</td><td>${F(bas)} once daily</td></tr><tr><td>Each meal (50% ÷ 3)</td><td>${F(meal)} before each meal</td></tr></table>`+ul([`Carb ratio (rule of 500): 500 ÷ ${F(t)} = <b>1 unit per ${R(icr)} g</b> carbohydrate`,`Sensitivity (rule of 1800, rapid analog): 1800 ÷ ${F(t)} = <b>1 unit lowers glucose by about ${R(isf)} mg/dL</b>`,`Regular human insulin: rule of 1500 = 1 unit per ${R(isfR)} mg/dL`])+`<p class="note">Starting TDD: 0.5 units/kg for most; 0.3–0.4 units/kg for older, kidney disease, thin or hypoglycemia-prone; 0.6+ when insulin resistant †. Check against your own patient's logs and adjust the ratios.</p>`,'')}
+ // 5 meal dose
+ if(t!==null&&(c!==null||g!==null)){const icr=500/t,isf=1800/t;const meal=c!==null?c/icr:0,cor=g!==null?Math.max(0,(g-tg)/isf):0;const tot=meal+cor;
+  out+=card('5. This meal',`<table><tr><td>Meal (${c!==null?c:0} g ÷ ${R(icr)})</td><td>${F(meal)} units</td></tr><tr><td>Correction (${g!==null?g:'-'} − ${tg}) ÷ ${R(isf)}</td><td>${F(cor)} units</td></tr><tr><th>Total</th><th class="big">${R(tot)} units</th></tr></table><p class="note">Rounded to the nearest whole unit. Correction only if glucose is above target. Reduce if exercising or glucose is under 70 †.</p><button class="sec" data-ct="${escA('Rapid-acting insulin '+R(tot)+' units subcutaneously 0–15 minutes before the meal.')}">Copy sig</button>`,'ok')}
+ // 6 premix
+ if(t!==null){out+=card('6. Premixed insulin (70/30)',`<p>Convert from a TDD of ${F(t)} units: <b>2/3 before breakfast = ${F(t*2/3)} units</b>, <b>1/3 before dinner = ${F(t/3)} units</b> †.</p><p class="note">Give 30 minutes before meals (human premix) or within 15 minutes (analog premix) †. Hypoglycemia risk is higher.</p>`)}
+ return inp+out+card('When to start insulin',ul(['Symptoms of hyperglycemia, HbA1c over 10% (86 mmol/mol), or glucose 300 mg/dL or more, whatever the prior therapy (ADA 9.20).','Continue other glucose-lowering drugs when starting insulin unless contraindicated or not tolerated (ADA 9.23).','Add a GLP-1 RA or dual agonist to insulin (ADA 9.22). Prefer GLP-1-based therapy over insulin when no severe hyperglycemia (ADA 9.21).']))+card('Intensify',ul(['Start prandial insulin as a single dose, often 4 units or 10% of the basal dose, at the largest meal; add more doses as needed (ADA text).','Once-weekly basal insulin is now discussed as an option in suitable patients (ADA 2027).','Human insulins are often cheaper than analogs.']))+`<a class="item" href="#rx"><span>Prescription guide with sigs<small>All drug classes</small></span><span>›</span></a>`+card('Sources of these numbers','<p>The 4 units or 10% prandial start and the glucose goals are from ADA. <b>Everything marked † (starting dose, titration steps, 0.5 units/kg, rules of 500 and 1800/1500, premix split) is standard practice from general references, not checked online</b>, and varies by protocol. A calculator result is an estimate for a licensed prescriber to review.</p>','amb')},
+rx(){
+ const row=(d,sig,note)=>`<div class="card"><h3>${d}</h3><p><b>Sig:</b> ${sig}</p>${note?`<p class="note">${note}</p>`:''}<button class="sec" data-ct="${escA(d+'. Sig: '+sig.replace(/<[^>]+>/g,''))}">Copy</button></div>`;
+ return `<p class="note" style="margin-top:0">Sigs and doses are usual practice †, not from the ADA or Philippine text I could read. Check the product label, renal function and what is sold locally. Drug order is on the Treat page.</p>
+<h2>SGLT2 inhibitors</h2>`+
+ row('Empagliflozin 10 mg tab','1 tablet by mouth once daily in the morning. May increase to 25 mg if needed.','Hold on sick days or before surgery or fasting. Genital hygiene counseling. eGFR: glucose effect weak below 45; CKD or heart failure benefit continues to eGFR 20 †.')+
+ row('Dapagliflozin 10 mg tab','1 tablet by mouth once daily in the morning.','Same cautions as above.')+
+ `<h2>GLP-1 RA and tirzepatide</h2>`+
+ row('Semaglutide pen (weekly)','0.25 mg subcutaneously once a week for 4 weeks, then 0.5 mg weekly. Step up to 1 mg, then 2 mg, at 4-week intervals if needed.','Same day each week. Inject abdomen, thigh or arm; rotate. Stop if severe abdominal pain (pancreatitis).')+
+ row('Dulaglutide pen (weekly)','0.75 mg subcutaneously once a week; increase to 1.5 mg after 4 weeks if needed.','Up to 4.5 mg in some labels †.')+
+ row('Tirzepatide pen (weekly)','2.5 mg subcutaneously once a week for 4 weeks, then 5 mg weekly. Increase by 2.5 mg every 4 weeks to the dose needed, maximum 15 mg.','Slow titration reduces nausea. Small meals; stop eating at fullness.')+
+ row('Liraglutide pen (daily)','0.6 mg subcutaneously once daily for 1 week, then 1.2 mg daily; may increase to 1.8 mg.','Any time of day, consistent.')+
+ `<h2>Metformin</h2>`+
+ row('Metformin 500 mg tab (or 850 / 1000 mg)','1 tablet by mouth once daily with the evening meal for 1 week; then 1 tablet twice daily with meals. Increase by 500 mg weekly to 1000 mg twice daily if tolerated.','Do not start if eGFR under 45; stop under 30. Hold with contrast, acute illness, dehydration. Extended-release 500–2000 mg once daily with dinner is easier on the stomach †.')+
+ `<h2>Other oral drugs</h2>`+
+ row('Gliclazide MR 30 mg tab','1 tablet by mouth once daily with breakfast. Increase every 2–4 weeks to 60–120 mg.','Hypoglycemia risk; skip dose if not eating. Glimepiride 1–2 mg once daily with breakfast, up to 6–8 mg †.')+
+ row('Pioglitazone 15 mg tab','1 tablet by mouth once daily. May increase to 30–45 mg.','Avoid in heart failure. Edema, weight gain, fracture risk.')+
+ row('Sitagliptin 100 mg tab','1 tablet by mouth once daily.','50 mg if eGFR 30–45; 25 mg if under 30. Linagliptin 5 mg once daily needs no renal change. Do not combine with a GLP-1 RA (ADA 9.18).')+
+ row('Acarbose 50 mg tab','1 tablet by mouth three times daily with the first bite of each meal. May increase to 100 mg.','Bloating, flatulence. If low glucose, treat with glucose, not table sugar.')+
+ `<h2>Insulin</h2>`+
+ row('Basal: insulin glargine U100 pen','10 units (or 0.1–0.2 units/kg) subcutaneously once daily at the same time each day. Adjust by 2 units every 3 days to fasting glucose 80–130 mg/dL.','Degludec, detemir and glargine U300 are similar. NPH: once daily at bedtime. See the calculator.')+
+ row('Human regular insulin (Actrapid, Humulin R)','__ units subcutaneously 30 minutes before meals, three times daily.','Cheaper than analogs. Start 4 units or 10% of basal, at the largest meal first.')+
+ row('Rapid analog (aspart, lispro, glulisine)','__ units subcutaneously 0–15 minutes before meals, up to three times daily.','Start 4 units or 10% of basal at the largest meal (ADA).')+
+ row('Premixed 70/30 insulin','__ units subcutaneously 30 minutes before breakfast and __ units 30 minutes before dinner. Give 2/3 of the daily dose in the morning, 1/3 at dinner.','Do not skip meals.')+
+ `<a class="item" href="#insulin"><span>Insulin calculator<small>Starting dose, titration, carb ratio, correction</small></span><span>›</span></a>`+
+ card('Always add',ul(['Glucometer, strips, lancets; pen needles (4 mm) or syringes; sharps container †.','Teach: injection sites, rotation, storage (unopened in the refrigerator; in use at room temperature up to 28 days †), hypoglycemia signs and treatment.','Glucagon for people on insulin or at high risk (ADA).','Hypoglycemia plan: <a href="#hypo">levels and treatment</a>.']))},
+goals(){return card('HbA1c and CGM goals (ADA 2027)',ul(['<b>HbA1c under 7%</b> for many non-pregnant adults. Under 6.5% if healthy and safe to do so.','Less stringent for frailty, cognitive or functional limits, or serious comorbidity.','CGM users: time in range (70–180) over 70%; time below 70 under 4%; below 54 under 1%.','Older with medical conditions: time below 70 under 1%; time in range over 50%.','Check HbA1c at least twice a year if at goal; every 3 months if not at goal or after a change.','GMI (from CGM, 14 days or more) can stand in when HbA1c is unavailable or unreliable.']))+card('Blood pressure and lipids',ul(['BP goal under 130/80 †. Start two drugs when 140/90 or higher (ADA 2027, was 150/90).','Statin for most adults with diabetes by age and risk; PREVENT risk score; add ezetimibe or a PCSK9 antibody if not at goal. At least one lipoprotein(a); apoB may guide intensification (ADA 2027).','Use the Philippine lipid CPG for LDL targets.']))+card('Hypoglycemia',`<p><a href="#hypo">Levels and treatment</a></p>`)},
+hypo(){return card('Levels',ul(['<b>Level 1:</b> glucose under 70 and 54 or more','<b>Level 2:</b> under 54','<b>Level 3:</b> severe, altered mental or physical state needing help, any glucose']))+card('Treat',ul(['Conscious: 15 g fast-acting glucose (juice, glucose tablets); not fat or protein foods. Recheck after 15 minutes; repeat if still under 70.','Severe, cannot swallow: glucagon. Prescribe it for people on insulin or at high risk; teach family.','Any level 2 or 3 episode: review the plan. Deintensify sulfonylurea, meglitinide or insulin if risk is high.']))},
+care(){return card('Complication screening',ul(['<b>At diagnosis:</b> resting ECG; urine albumin-creatinine ratio and creatinine with eGFR; foot exam; eye exam (2025 PH CPG).','<b>Yearly:</b> monofilament foot exam; urine albumin and eGFR; BP at every visit.','<b>Eyes:</b> every 1–2 years if no retinopathy (2025 PH CPG; ADA 2027 updated intervals).','At diagnosis in the Philippines, about 42% already have proteinuria, 20% neuropathy, 12% retinopathy (2011 CPG, local study).']))+card('ADA 2027 additions',ul(['SGLT2 inhibitor for primary prevention of CKD in type 2 diabetes with or at risk of ASCVD.','Screen anxiety and depression at least yearly; ask about fear of hypoglycemia and disordered eating.','Glucocorticoid-related diabetes: random or postprandial glucose finds more than fasting.','Malnutrition-related diabetes is now a recognized type.','Vaccines per age and local schedule †.']))},
+diff(){return card('Metformin is no longer first-line (ADA 2027)',ul(['For people with no other needs: <b>SGLT2 inhibitors and GLP-1 RA-based therapies first</b>; metformin generally third-line, may be used earlier if they are not tolerated, are contraindicated or unsuitable.','Choose drugs by cardiovascular and kidney benefit, weight and cost; give them early, alone or combined (ADA 9.6).','GLP-1-based therapy is the preferred obesity drug class; initial weight goal 5–7%; consider from BMI 27–30.','Once-weekly insulin; CGM from diagnosis and for non-insulin users; GMI accepted as an HbA1c substitute.','Primary-prevention statin guidance now uses PREVENT; non-HDL, LDL and apoB goals; ezetimibe and PCSK9 antibody when needed.','Lower-cost drugs when cost blocks care: metformin, sulfonylurea, pioglitazone, human insulin (ADA 9.30).']),'ok')+card('Philippines: what applies',ul(['<b>2011 UNITE CPG (your file)</b>: screening and diagnosis only. No treatment section. Test at over 40 with a risk factor; FPG or OGTT; HbA1c not accepted (no standardization).','<b>2025 PCEDM CPG (DOH-approved)</b>: Part 1 screening and diagnosis: lab test at 35 or older or with a risk factor, FPG preferred, OGTT in prediabetes, GDM or PCOS, HbA1c not in anemia or HIV. Update planned every 3 years (2028).','I could not read the 2025 treatment part. This app uses ADA 2027 for drug choice, so check it against the Philippine treatment CPG and local availability and PhilHealth coverage †.']),'amb')+card('Where they differ',`<table><tr><th></th><th>2011 PH</th><th>2025 PH</th><th>ADA 2027</th></tr><tr><td>Screen age</td><td>over 40</td><td>35+</td><td>by risk</td></tr><tr><td>HbA1c to diagnose</td><td>No</td><td>Not in anemia/HIV; FPG preferred</td><td>Yes (6.5%)</td></tr><tr><td>1st-line drug</td><td>none stated</td><td>not read</td><td>SGLT2i / GLP-1 RA</td></tr><tr><td>Metformin</td><td>–</td><td>–</td><td>3rd-line</td></tr></table>`)},
+src(){return card('Your CPG file',`<p>The attached CPG is <b>Philippine Practice Guidelines for the Diagnosis and Management of Diabetes, Part 1: Screening and Diagnosis</b> (UNITE for Diabetes Philippines, 2011). It has no treatment section. Two pages of the file (43–44) had almost no text and I did not see them.</p>`,'amb')+card('Sources',ul(['Attached 2011 UNITE CPG, Part 1 (full text read).','<a href="https://www.mims.com/philippines/news-updates/topic/new-pcedm-led-multi-sectoral-cpg-advocates-for-judicious-screening-for-t2d" target="_blank" rel="noopener">2025 Philippine CPG (PCEDM) Part 1</a>, read via a news summary, not the guideline itself.','<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12690185/" target="_blank" rel="noopener">ADA Standards of Care 2026, Section 9</a> (read; numbered recommendations).','<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC13875141/" target="_blank" rel="noopener">ADA Standards of Care 2027, Section 6</a> (goals; read).','<a href="https://codeblue.galencentre.org/2026/12/metformin-downgraded-in-new-us-guidelines-for-type-2-diabetes/" target="_blank" rel="noopener">CodeBlue</a>, <a href="https://protocolsignal.co/research/ada-2027-metformin-third-line-glp1/" target="_blank" rel="noopener">Protocol Signal</a>, <a href="https://www.hcplive.com/view/ada-standards-of-care-2027-expands-cgm-use-revises-cvd-ckd-prevention" target="_blank" rel="noopener">HCPLive</a>, <a href="https://updatesinmedicine.com/articles/ada-standards-of-care-diabetes-2027-whats-new" target="_blank" rel="noopener">Updates in Medicine</a>: reports on the ADA 2027 changes.']))+card('Limits',ul(['I could not open ADA 2027 Section 9 itself. The 2027 drug changes come from secondary reports; 9.x numbers come from the 2026 text and may be renumbered.','The Philippine treatment CPG could not be found online, so drug order follows ADA and may not match local protocol.','† = from general references, not checked online.','Doses, local availability and prices are not covered. Templates for a licensed prescriber.']),'warn')}
+};
+function route(){const k=(location.hash||'#home').slice(1);const t={home:'Diabetes algorithm',screen:'Who to screen',dx:'Diagnose',tx:'Treat type 2',insulin:'Insulin calculator',rx:'Prescription guide',goals:'Targets and monitoring',hypo:'Hypoglycemia',care:'Annual care',diff:'What is new in 2027',src:'Sources and limits'};
+ const f=P[k]?k:'home';$('#ttl').textContent=t[f];$('#back').style.display=f==='home'?'none':'block';
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.dataset.n===f||((f==='insulin'||f==='rx')&&a.dataset.n==='tx')));
+ V.innerHTML=P[f]()+(f==='tx'?'<a class="item" href="#rx" style="margin-top:10px">Prescription guide with sigs<span>›</span></a><a class="item" href="#insulin">Insulin calculator<span>›</span></a>':'');V.dataset.k=f;}
+function refresh(){const y=scrollY;const a=document.activeElement&&document.activeElement.id;route();scrollTo(0,y);if(a){const e=document.getElementById(a);if(e){e.focus();const l=e.value.length;try{e.setSelectionRange(l,l)}catch(x){}}}}
+document.addEventListener('change',e=>{const k=e.target.dataset.k;if(k){S[k]=e.target.checked;refresh()}});
+document.addEventListener('input',e=>{const id=e.target.id;if(['fpg','ogtt','rpg','a1c','egfr','wt','bas','fbg','tdd','carb','bg','tgt'].includes(id)){S[id]=e.target.value;refresh()}});
+document.addEventListener('click',e=>{if(e.target.dataset.copy)copy($('#sumtxt').textContent);if(e.target.dataset.ct)copy(e.target.dataset.ct);if(e.target.id==='back')history.length>1?history.back():location.hash='home'});
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
